@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="Control website navigation using hand gestures captured via your webcam. Swipe, pinch, scroll, and click — all without touching your device." />
+    <title>Gestro — Hand Gesture Website Navigation</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital@1&display=swap"
+        rel="stylesheet" />
+
+    <!-- MediaPipe Hands -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <!-- App Styles -->
+    <link rel="stylesheet" href="css/index.css" />
+    <link rel="stylesheet" href="css/overlay.css" />
+    <link rel="stylesheet" href="css/demo-pages.css" />
+</head>
+
+<body>
+    <!-- ============ SPLASH / ONBOARDING ============ -->
+    <div id="splash-screen" class="splash">
+        <div class="splash__content">
+            <div class="splash__icon">
+                <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="40" cy="40" r="38" stroke="url(#grad)" stroke-width="3" />
+                    <path d="M28 50 C28 36, 34 28, 40 28 C46 28, 52 36, 52 50" stroke="url(#grad)" stroke-width="2.5"
+                        stroke-linecap="round" fill="none" />
+                    <circle cx="34" cy="42" r="2.5" fill="#a78bfa" />
+                    <circle cx="40" cy="38" r="2.5" fill="#818cf8" />
+                    <circle cx="46" cy="42" r="2.5" fill="#6366f1" />
+                    <circle cx="40" cy="48" r="2.5" fill="#c084fc" />
+                    <circle cx="40" cy="28" r="2" fill="#e879f9" />
+                    <defs>
+                        <linearGradient id="grad" x1="0" y1="0" x2="80" y2="80">
+                            <stop offset="0%" stop-color="#a78bfa" />
+                            <stop offset="100%" stop-color="#6366f1" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <h1 class="splash__title">Gestro</h1>
+            <p class="splash__subtitle">Navigate the web with your hands</p>
+            <div class="splash__gestures">
+                <div class="splash__gesture-item">
+                    <span class="splash__gesture-emoji">👋</span>
+                    <span>Open Palm — Scroll</span>
+                </div>
+                <div class="splash__gesture-item">
+                    <span class="splash__gesture-emoji">👆</span>
+                    <span>Point — Click</span>
+                </div>
+                <div class="splash__gesture-item">
+                    <span class="splash__gesture-emoji">👌</span>
+                    <span>Pinch — Zoom</span>
+                </div>
+                <div class="splash__gesture-item">
+                    <span class="splash__gesture-emoji">👈👉</span>
+                    <span>Swipe — Navigate</span>
+                </div>
+            </div>
+            <button id="btn-start" class="splash__btn">
+                <span>Enable Camera &amp; Start</span>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M7 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </button>
+            <p class="splash__note">Your camera feed never leaves your device.</p>
+        </div>
+    </div>
+
+    <!-- ============ MAIN APP ============ -->
+    <div id="app" class="app hidden">
+        <!-- Top Navigation Bar -->
+        <header id="app-header" class="app-header">
+            <div class="app-header__left">
+                <div class="app-header__logo">
+                    <svg viewBox="0 0 32 32" fill="none" width="28" height="28">
+                        <circle cx="16" cy="16" r="15" stroke="url(#hg)" stroke-width="2" />
+                        <path d="M11 22 C11 14, 14 10, 16 10 C18 10, 21 14, 21 22" stroke="url(#hg)" stroke-width="1.8"
+                            stroke-linecap="round" fill="none" />
+                        <circle cx="14" cy="18" r="1.4" fill="#dded3a" />
+                        <circle cx="16" cy="15" r="1.4" fill="#e8f46b" />
+                        <circle cx="18" cy="18" r="1.4" fill="#cddb32" />
+                        <circle cx="16" cy="21" r="1.4" fill="#feffcc" />
+                        <defs>
+                            <linearGradient id="hg" x1="0" y1="0" x2="32" y2="32">
+                                <stop offset="0%" stop-color="#dded3a" />
+                                <stop offset="100%" stop-color="#cddb32" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span class="app-header__brand"
+                        style="color: white; font-weight: 800; font-size: 1.2rem; cursor: pointer; margin-left: 6px;">Gestro</span>
+                </div>
+            </div>
+            <nav class="app-header__nav">
+                <button class="nav-btn active" data-page="0" id="nav-home">Home</button>
+                <button class="nav-btn" data-page="1" id="nav-gallery">Lectures</button>
+                <button class="nav-btn" data-page="2" id="nav-notes">Notes</button>
+                <button class="nav-btn" data-page="3" id="nav-about">About</button>
+                <button class="nav-btn" data-page="4" id="nav-settings">Settings</button>
+            </nav>
+            <div class="app-header__right-actions" style="margin-left: 10px; margin-right: 20px;">
+                <button class="join-btn"
+                    style="background: #dded3a; color: #000; font-weight: 700; padding: 10px 24px; border-radius: 30px; border: none; cursor: pointer; font-size: 0.95rem; transition: transform 0.2s;">Try
+                    Gestro</button>
+            </div>
+            <div class="app-header__right">
+                <button id="btn-toggle-cam" class="icon-btn" title="Toggle camera view">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path
+                            d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
+                            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </button>
+                <button id="btn-toggle-overlay" class="icon-btn" title="Toggle gesture overlay">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor"
+                            stroke-width="1.8" />
+                        <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" />
+                    </svg>
+                </button>
+                <div id="gesture-status" class="gesture-status">
+                    <span class="gesture-status__dot"></span>
+                    <span class="gesture-status__text">Initializing…</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Demo Pages Container -->
+        <main id="pages-container" class="pages-container">
+            <!-- Pages will be injected by JS -->
+        </main>
+
+        <!-- Gesture Feedback Overlay -->
+        <div id="gesture-overlay" class="gesture-overlay">
+            <canvas id="hand-canvas" class="hand-canvas"></canvas>
+            <div id="gesture-label" class="gesture-label hidden"></div>
+            <div id="cursor-dot" class="cursor-dot hidden"></div>
+        </div>
+
+        <!-- Webcam (small PIP) -->
+        <div id="cam-pip" class="cam-pip">
+            <video id="webcam" class="cam-pip__video" autoplay playsinline muted></video>
+            <canvas id="cam-canvas" class="cam-pip__canvas"></canvas>
+            <button id="btn-close-pip" class="cam-pip__close" title="Minimize camera">&times;</button>
+            <!-- Camera selector (shown when multiple cameras detected) -->
+            <div id="camera-selector-container" class="cam-pip__selector hidden">
+                <select id="camera-selector" class="cam-selector"></select>
+            </div>
+        </div>
+
+        <!-- Zoom Indicator -->
+        <div id="zoom-indicator" class="zoom-indicator hidden">
+            <span id="zoom-level">100%</span>
+        </div>
+
+        <!-- Swipe Arrow Indicators -->
+        <div id="swipe-left-indicator" class="swipe-indicator swipe-indicator--left hidden">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                    stroke-linejoin="round" />
+            </svg>
+        </div>
+        <div id="swipe-right-indicator" class="swipe-indicator swipe-indicator--right hidden">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                    stroke-linejoin="round" />
+            </svg>
+        </div>
+
+        <!-- Real-time Debug Panel -->
+        <div id="debug-panel" class="debug-panel">
+            <div class="debug-row">
+                <span class="debug-label">Hand:</span>
+                <span class="debug-value">Waiting…</span>
+            </div>
+        </div>
+
+        <!-- Keyboard Shortcuts Help -->
+        <div id="keyboard-help" class="keyboard-help hidden">
+            <h3>Keyboard Shortcuts</h3>
+            <div class="shortcut-row"><kbd>←</kbd><kbd>→</kbd> Navigate pages</div>
+            <div class="shortcut-row"><kbd>↑</kbd><kbd>↓</kbd> Scroll</div>
+            <div class="shortcut-row"><kbd>+</kbd><kbd>-</kbd> Zoom in/out</div>
+            <div class="shortcut-row"><kbd>0</kbd> Reset zoom</div>
+            <div class="shortcut-row"><kbd>C</kbd> Toggle camera</div>
+            <div class="shortcut-row"><kbd>G</kbd> Toggle overlay</div>
+            <div class="shortcut-row"><kbd>D</kbd> Toggle debug panel</div>
+            <div class="shortcut-row"><kbd>?</kbd> This help</div>
+        </div>
+    </div>
+
+    <!-- App Scripts (order matters) -->
+    <script src="js/config.js"></script>
+    <script src="js/gesture-engine.js"></script>
+    <script src="js/gesture-mapper.js"></script>
+    <script src="js/ui-controller.js"></script>
+    <script src="js/demo-pages.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
